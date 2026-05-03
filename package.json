@@ -1,0 +1,30 @@
+{
+  "name": "meeting-orchestrator",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "dev:web": "turbo dev --filter=web",
+    "dev:server": "turbo dev --filter=server",
+    "db:generate": "turbo db:generate --filter=server",
+    "db:migrate": "turbo db:migrate --filter=server",
+    "db:push": "turbo db:push --filter=server",
+    "db:clear": "tsx scripts/clear-db.ts",
+    "seed": "tsx scripts/seed.ts",
+    "test:server": "dotenv -e .env.test -- tsx apps/server/src/index.ts",
+    "test:db:push": "dotenv -e .env.test -- prisma db push --schema=apps/server/prisma/schema.prisma",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "npm@11.6.0"
+}
