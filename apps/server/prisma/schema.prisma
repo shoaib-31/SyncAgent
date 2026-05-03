@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Participant {
+  id           String    @id @default(uuid())
+  phone        String    @unique
+  name         String
+  email        String?
+  callLock     Boolean   @default(false)
+  lastCalledAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  jobEnrollments JobParticipant[]
+  slots          Slot[]
+  callLogs       CallLog[]
+}
+
+model Job {
+  id               String    @id @default(uuid())
+  status           JobStatus @default(PENDING)
+  organiserName    String
+  organiserRole    String
+  organiserCompany String
+  meetingPurpose   String
+  durationMinutes  Int
+  urgency          String
+  tonePreference   String    @default("casual")
+  availableFrom    Int       @default(8)
+  availableTo      Int       @default(20)
+  extraContext      String?
+  finalSlot        DateTime?
+  reasoningLog     String?
+  createdAt        DateTime  @default(now())
+  resolvedAt       DateTime?
+
+  participants   JobParticipant[]
+  callLogs       CallLog[]
+  timelineEvents TimelineEvent[]
+}
+
+enum JobStatus {
+  PENDING
+  CALLING
+  RESOLVING
+  CONFIRMED
+  FAILED
+}
+
+model JobParticipant {
+  id            String                @id @default(uuid())
+  jobId         String
+  participantId String
+  priority      Int                   @default(1)
+  role          String
+  status        ParticipantCallStatus @default(PENDING)
+  attempts      Int                   @default(0)
+  toneNotes     String?
+  createdAt     DateTime              @default(now())
+
+  job         Job         @relation(fields: [jobId], references: [id])
+  participant Participant @relation(fields: [participantId], references: [id])
+
+  @@unique([jobId, participantId])
+}
+
+enum ParticipantCallStatus {
+  PENDING
+  CALLING
+  ANSWERED
+  NO_ANSWER
+  UNREACHABLE
+  CONFIRMED
+}
+
+model Slot {
+  id            String   @id @default(uuid())
+  participantId String
+  startTime     DateTime
+  endTime       DateTime
+  confidence    String
+  bookedByJobId String?
+  createdAt     DateTime @default(now())
+
+  participant Participant @relation(fields: [participantId], references: [id])
+}
+
+model CallLog {
+  id            String   @id @default(uuid())
+  participantId String
+  jobId         String
+  callType      String
+  outcome       String
+  transcript    String?
+  extractedData String?
+  messages      String?
+  createdAt     DateTime @default(now())
+
+  participant Participant @relation(fields: [participantId], references: [id])
+  job         Job         @relation(fields: [jobId], references: [id])
+}
+
+model TimelineEvent {
+  id            String   @id @default(uuid())
+  jobId         String
+  type          String
+  message       String
+  participantId String?
+  metadata      String?
+  createdAt     DateTime @default(now())
+
+  job Job @relation(fields: [jobId], references: [id])
+}
